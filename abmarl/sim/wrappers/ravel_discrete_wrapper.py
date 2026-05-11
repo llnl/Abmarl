@@ -3,11 +3,18 @@ import itertools
 import numpy as np
 from gymnasium.spaces import Discrete, MultiDiscrete, MultiBinary, Dict, Tuple
 from gymnasium.spaces import Box as GymBox
-from gymnasium.spaces.box import get_inf
 
 from abmarl.sim import is_agent
 
 from .sar_wrapper import SARWrapper
+
+
+def _get_dtype_limit(dtype, sign):
+    dtype = np.dtype(dtype)
+    if np.issubdtype(dtype, np.integer):
+        info = np.iinfo(dtype)
+        return info.min + 2 if sign == '-' else info.max - 2
+    return -np.inf if sign == '-' else np.inf
 
 
 def _ravel_helper(space, point):
@@ -121,10 +128,10 @@ def _isbounded(space):
     of that dtype. This function checks for min/max values of the dtype.
     """
     return space.is_bounded() and \
-        not (space.low == get_inf(int, '-')).any() and \
-        not (space.low == get_inf(int, '+')).any() and \
-        not (space.high == get_inf(int, '-')).any() and \
-        not (space.high == get_inf(int, '+')).any()
+        not (space.low <= _get_dtype_limit(space.dtype, '-')).any() and \
+        not (space.low >= _get_dtype_limit(space.dtype, '+')).any() and \
+        not (space.high <= _get_dtype_limit(space.dtype, '-')).any() and \
+        not (space.high >= _get_dtype_limit(space.dtype, '+')).any()
 
 
 def check_space(space):
@@ -134,7 +141,8 @@ def check_space(space):
     if isinstance(space, Discrete) or isinstance(space, MultiDiscrete) or \
             isinstance(space, MultiBinary):
         return True
-    elif isinstance(space, GymBox) and np.issubdtype(space, int) and _isbounded(space):
+    elif isinstance(space, GymBox) and np.issubdtype(space.dtype, np.integer) and \
+            _isbounded(space):
         return True
     elif isinstance(space, Dict):
         return all([check_space(sub_space) for sub_space in space.spaces.values()])

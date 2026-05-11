@@ -68,7 +68,10 @@ class DebugTrainer(MultiPolicyTrainer):
     @output_dir.setter
     def output_dir(self, value):
         if value is None:
-            value = os.path.join(os.path.expanduser("~"), 'abmarl_results')
+            base = os.path.expanduser("~")
+            if not os.access(base, os.W_OK):
+                base = os.getcwd()
+            value = os.path.join(base, 'abmarl_results')
         else:
             assert type(value) is str, "Output directory must be a string."
             value = os.path.join(value, 'abmarl_results')

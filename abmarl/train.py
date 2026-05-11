@@ -1,5 +1,6 @@
 
 from abmarl.tools import utils as adu
+from abmarl.external.rllib_compat import prepare_tune_run_kwargs
 
 
 def _train_rllib(params):
@@ -7,7 +8,7 @@ def _train_rllib(params):
     Train MARL policies with RLlib using parameters dictionary.
     """
     from ray import tune
-    tune.run(**params['ray_tune'])
+    tune.run(**prepare_tune_run_kwargs(params['ray_tune']))
 
 
 def train(params):

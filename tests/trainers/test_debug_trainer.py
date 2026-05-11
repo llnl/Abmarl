@@ -136,8 +136,11 @@ def test_debug_trainer_no_output_dir():
         policies=policies,
         policy_mapping_fn=policy_mapping_fn
     )
+    base = os.path.expanduser("~")
+    if not os.access(base, os.W_OK):
+        base = os.getcwd()
     output = os.path.join(
-        os.path.expanduser("~"),
+        base,
         'abmarl_results',
         'DEBUG_'
     )

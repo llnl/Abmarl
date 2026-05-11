@@ -93,10 +93,10 @@ params = {
                 'policy_mapping_fn': policy_mapping_fn,
             },
             # --- Parallelism ---
-            # Number of workers per experiment: int
-            "num_workers": 0,
-            # Number of simulations that each worker starts: int
-            "num_envs_per_worker": 1, # This must be 1 because we are not "threadsafe"
+            # Number of environment runners per experiment: int
+            "num_env_runners": 0,
+            # Number of simulations that each environment runner starts: int
+            "num_envs_per_env_runner": 1, # This must be 1 because we are not "threadsafe"
         },
     }
 }
@@ -116,7 +116,8 @@ def tally_rewards(sim, trainer):
     from abmarl.managers import SimulationManager
     assert isinstance(sim, SimulationManager), "sim must be a SimulationManager."
     # Run the simulation with actions chosen from the trained policies
-    policy_agent_mapping = trainer.config['policy_mapping_fn']
+    from abmarl.external.rllib_compat import get_policy_mapping_fn
+    policy_agent_mapping = get_policy_mapping_fn(trainer)
     for episode in range(5):
         episode_reward = 0
         print('Episode: {}'.format(episode))

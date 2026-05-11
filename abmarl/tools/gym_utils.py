@@ -7,6 +7,34 @@ class Box(GymBox):
     """
     Enhanced functionality of the Box space.
     """
+    @staticmethod
+    def _replace_integer_inf(bound, dtype, sign):
+        if np.isscalar(bound):
+            inf = np.isneginf(bound) if sign == '-' else np.isposinf(bound)
+            if inf:
+                dtype_info = np.iinfo(dtype)
+                return dtype_info.min + 2 if sign == '-' else dtype_info.max - 2
+            return bound
+        bound = np.asarray(bound)
+        if not np.issubdtype(bound.dtype, np.floating):
+            return bound
+        dtype_info = np.iinfo(dtype)
+        limit = dtype_info.min + 2 if sign == '-' else dtype_info.max - 2
+        inf_mask = np.isneginf(bound) if sign == '-' else np.isposinf(bound)
+        if not inf_mask.any():
+            return bound
+        processed = np.empty(bound.shape, dtype=dtype)
+        processed[inf_mask] = limit
+        processed[~inf_mask] = bound[~inf_mask].astype(dtype)
+        return processed
+
+    def __init__(self, low, high, shape=None, dtype=np.float32, seed=None):
+        dtype = np.dtype(dtype)
+        if np.issubdtype(dtype, np.integer):
+            low = self._replace_integer_inf(low, dtype, '-')
+            high = self._replace_integer_inf(high, dtype, '+')
+        super().__init__(low, high, shape=shape, dtype=dtype, seed=seed)
+
     def contains(self, x) -> bool:
         if type(x) is int:
             x = np.array([x], dtype=int)

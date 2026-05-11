@@ -390,7 +390,7 @@ class AmmoObserver(ObserverBaseComponent):
             if self._supported_agent(agent):
                 agent.observation_space[self.key] = Box(
                     0,
-                    agent.initial_ammo,
+                    max(0, agent.initial_ammo),
                     shape=(1,),
                     dtype=int
                 )

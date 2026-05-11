@@ -500,7 +500,7 @@ simple corridor simulation with multiple agents.
            'sim_creator': lambda config=None: sim,
        },
        'ray_tune': {
-           'run_or_experiment': 'PG',
+           'run_or_experiment': 'PPO',
            'checkpoint_freq': 50,
            'checkpoint_at_end': True,
            'stop': {
@@ -521,8 +521,8 @@ simple corridor simulation with multiple agents.
                    'policies_to_train': [*policies]
                },
                # --- Parallelism ---
-               "num_workers": 7,
-               "num_envs_per_worker": 1,
+               "num_env_runners": 7,
+               "num_envs_per_env_runner": 1,
            },
        }
    }
@@ -532,7 +532,7 @@ simple corridor simulation with multiple agents.
    :ref:`External Wrapper <external>` as described above.
    
 .. NOTE::
-   This example has ``num_workers`` set to 7 for a computer with 8 CPU's.
+   This example has ``num_env_runners`` set to 7 for a computer with 8 CPU's.
    You may need to adjust this for your computer to be `<cpu count> - 1`.
 
 Experiment Parameters
@@ -644,7 +644,8 @@ Below is an example that can serve as a starting point.
                Trainer that computes actions using the trained policies.
        """
        # Run the simulation with actions chosen from the trained policies
-       policy_agent_mapping = trainer.config['multiagent']['policy_mapping_fn']
+       from abmarl.external.rllib_compat import get_policy_mapping_fn
+       policy_agent_mapping = get_policy_mapping_fn(trainer)
        for episode in range(100):
            print('Episode: {}'.format(episode))
            obs = sim.reset()
@@ -655,7 +656,7 @@ Below is an example that can serve as a starting point.
                for agent_id, agent_obs in obs.items():
                    if done[agent_id]: continue # Don't get actions for done agents
                    policy_id = policy_agent_mapping(agent_id)
-                   action = trainer.compute_action(agent_obs, policy_id=policy_id)
+                   action = trainer.compute_single_action(agent_obs, policy_id=policy_id)
                    joint_action[agent_id] = action
                # Step the simulation
                obs, reward, done, info = sim.step(joint_action)

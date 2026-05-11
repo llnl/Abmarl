@@ -1,2 +1,2 @@
 matplotlib
-gymnasium
+gymnasium>=1.2

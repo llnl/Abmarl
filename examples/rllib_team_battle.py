@@ -96,10 +96,10 @@ params = {
             },
             # "lr": 0.0001,
             # --- Parallelism ---
-            # Number of workers per experiment: int
-            "num_workers": 7,
-            # Number of simulations that each worker starts: int
-            "num_envs_per_worker": 1, # This must be 1 because we are not "threadsafe"
+            # Number of environment runners per experiment: int
+            "num_env_runners": 7,
+            # Number of simulations that each environment runner starts: int
+            "num_envs_per_env_runner": 1, # This must be 1 because we are not "threadsafe"
         },
     }
 }

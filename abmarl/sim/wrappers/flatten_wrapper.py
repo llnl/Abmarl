@@ -134,8 +134,8 @@ def flatten_space(space):
     if isinstance(space, Tuple):
         space = [flatten_space(s) for s in space.spaces]
         encapsulating_type = int \
-            if all([this_space.dtype == int for this_space in space]) \
-            else float
+            if all([np.issubdtype(this_space.dtype, np.integer) for this_space in space]) \
+            else np.float32
         return Box(
             low=np.concatenate([s.low for s in space]),
             high=np.concatenate([s.high for s in space]),
@@ -144,8 +144,8 @@ def flatten_space(space):
     if isinstance(space, Dict):
         space = [flatten_space(s) for s in space.spaces.values()]
         encapsulating_type = int \
-            if all([this_space.dtype == int for this_space in space]) \
-            else float
+            if all([np.issubdtype(this_space.dtype, np.integer) for this_space in space]) \
+            else np.float32
         return Box(
             low=np.concatenate([s.low for s in space]),
             high=np.concatenate([s.high for s in space]),

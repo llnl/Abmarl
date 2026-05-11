@@ -5,16 +5,18 @@ import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
+from abmarl.external.rllib_compat import build_algorithm, get_policy_mapping_fn, \
+    normalize_algorithm_config
 from abmarl.tools import utils as adu
 from abmarl.managers import SimulationManager
 
 
 def _stage_setup(params, full_trained_directory, seed=None, checkpoint=None):
-    from ray.tune.registry import get_trainable_cls
-    # Modify the number of workers in the configuration
-    params['ray_tune']['config']['num_workers'] = 1
-    params['ray_tune']['config']['num_envs_per_worker'] = 1
-    params['ray_tune']['config']['seed'] = seed
+    # Stage one local environment runner for visualization or analysis.
+    config = normalize_algorithm_config(params['ray_tune']['config'])
+    config['num_env_runners'] = 1
+    config['num_envs_per_env_runner'] = 1
+    config['seed'] = seed
 
     checkpoint_dir = adu.checkpoint_from_trained_directory(
         full_trained_directory, checkpoint
@@ -22,16 +24,15 @@ def _stage_setup(params, full_trained_directory, seed=None, checkpoint=None):
     print(checkpoint_dir)
 
     # Get the trainer
-    alg = get_trainable_cls(params['ray_tune']['run_or_experiment'])
-    trainer = alg(
-        env=params['ray_tune']['config']['env'],
-        config=params['ray_tune']['config']
+    trainer = build_algorithm(
+        params['ray_tune']['run_or_experiment'],
+        config
     )
     trainer.restore(checkpoint_dir)
 
     # Get the simulation
     sim = params['experiment']['sim_creator'](
-        params['ray_tune']['config']['env_config']
+        config['env_config']
     )
 
     return trainer, sim
@@ -115,7 +116,7 @@ def visualize(
 
     policy_agent_mapping = None
     if isinstance(sim, MultiAgentEnv):
-        policy_agent_mapping = trainer.config['policy_mapping_fn']
+        policy_agent_mapping = get_policy_mapping_fn(trainer)
         _get_action = _multi_get_action
         _get_done = _multi_get_done
     else:

@@ -23,10 +23,11 @@ if __name__ == "__main__":
     # Initialize and run ray
     import ray
     from ray import tune
+    from abmarl.external.rllib_compat import prepare_tune_run_kwargs
 """
 
 main_if_block_end = """
-    tune.run(**params['ray_tune'])
+    tune.run(**prepare_tune_run_kwargs(params['ray_tune']))
     ray.shutdown()
 """
 

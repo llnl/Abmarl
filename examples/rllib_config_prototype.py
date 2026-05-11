@@ -45,17 +45,17 @@ def policy_mapping_fn(agent_id):
 # --- Setup the algorithm --- #
 # --------------------------- #
 
-# Full list of supported algorithms here:
-# https://docs.ray.io/en/releases-1.2.0/rllib-algorithms.html#rllib-algorithms
-algo_name = 'PG'
+# Full list of supported algorithms:
+# https://docs.ray.io/en/latest/rllib/rllib-algorithms.html
+algo_name = 'PPO'
 
 
 # ------------------ #
 # --- Parameters --- #
 # ------------------ #
 
-# List of common ray_tune parameters here:
-# https://docs.ray.io/en/releases-1.2.0/rllib-training.html#common-parameters
+# List of common ray_tune parameters:
+# https://docs.ray.io/en/latest/tune/api/doc/ray.tune.run.html
 params = {
     'experiment': {
         'title': '{}'.format('The-title-of-this-experiment'),
@@ -69,8 +69,8 @@ params = {
         'config': {
             # --- Simulation ---
             'disable_env_checking': False,
-            'sim': sim_name,
-            'sim_config': sim_config,
+            'env': sim_name,
+            'env_config': sim_config,
             # --- Multiagent ---
             'multiagent': {
                 'policies': policies,

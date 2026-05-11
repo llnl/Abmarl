@@ -36,7 +36,7 @@ observation and action spaces.
 
 
 In the various examples below, each policy is a two-layer MLP, with 64 units in
-each layer. We use RLlib's A2C Trainer with default parameters and train for
+each layer. We use RLlib's PPO Algorithm with default parameters and train for
 two million episodes on a compute node with 72 CPUs.
 
 .. ATTENTION::

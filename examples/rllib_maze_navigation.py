@@ -1,4 +1,6 @@
 
+import os
+
 from abmarl.examples.sim.maze_navigation import MazeNavigationAgent, MazeNavigationSim
 from abmarl.sim.gridworld.agent import GridWorldAgent
 from abmarl.managers import AllStepManager
@@ -24,7 +26,7 @@ object_registry = {
     )
 }
 
-file_name = 'maze.txt'
+file_name = os.path.join(os.path.dirname(__file__), 'maze.txt')
 sim = MultiAgentWrapper(
     AllStepManager(
         MazeNavigationSim.build_sim_from_file(
@@ -84,10 +86,10 @@ params = {
             },
             # "lr": 0.0001,
             # --- Parallelism ---
-            # Number of workers per experiment: int
-            "num_workers": 7,
-            # Number of simulations that each worker starts: int
-            "num_envs_per_worker": 1, # This must be 1 because we are not "threadsafe"
+            # Number of environment runners per experiment: int
+            "num_env_runners": 7,
+            # Number of simulations that each environment runner starts: int
+            "num_envs_per_env_runner": 1, # This must be 1 because we are not "threadsafe"
         },
     }
 }

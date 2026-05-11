@@ -1,5 +1,5 @@
 matplotlib
-gymnasium
+gymnasium>=1.2
 sphinx
 sphinx-rtd-theme
 flake8

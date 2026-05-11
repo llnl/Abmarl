@@ -19,10 +19,10 @@ setuptools.setup(
         'License :: OSI Approved :: BSD License',
         'Natural Language :: English',
         'Operating System :: Unix',
-        'Programming Language :: Python :: 3.7',
-        'Programming Language :: Python :: 3.8',
-        'Programming Language :: Python :: 3.9',
         'Programming Language :: Python :: 3.10',
+        'Programming Language :: Python :: 3.11',
+        'Programming Language :: Python :: 3.12',
+        'Programming Language :: Python :: 3.13',
         'Topic :: Scientific/Engineering :: Artificial Intelligence',
     ],
     project_urls={
@@ -32,19 +32,20 @@ setuptools.setup(
     packages=setuptools.find_packages(exclude=['tests']),
     install_requires=[
         'matplotlib',
-        'gymnasium'
+        'gymnasium>=1.2'
     ],
     extras_require={
         "rllib": [
             'torch',
-            'tensorboard'
-            'ray[rllib]==2.9.3',
+            'tensorboard',
+            'Pillow',
+            'ray[rllib]>=2.55.1',
         ],
         "open-spiel": [
             'open-spiel'
         ]
     },
-    python_requires='>=3.8, <3.12',
+    python_requires='>=3.10',
     entry_points={
         'console_scripts': [
             'abmarl=abmarl.scripts.scripts:cli'

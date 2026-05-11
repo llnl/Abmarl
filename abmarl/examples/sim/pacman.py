@@ -8,6 +8,14 @@ from abmarl.sim.gridworld.smart import SmartGridWorldSimulation
 from abmarl.sim.gridworld.actor import DriftMoveActor
 
 
+class _ClassProperty:
+    def __init__(self, fget):
+        self.fget = fget
+
+    def __get__(self, obj, owner):
+        return self.fget(owner)
+
+
 class PacmanAgent(MovingAgent, OrientationAgent, GridObservingAgent):
     def __init__(self, move_range=1, view_range=20, initial_health=1, **kwargs):
         super().__init__(
@@ -325,9 +333,8 @@ class PacmanSimSimple(PacmanSim):
 
         self.step_count += 1
 
-    @classmethod
-    @property
-    def example_grid(self):
+    @_ClassProperty
+    def example_grid(cls):
         """
         An example grid for playing the pacman game.
         """

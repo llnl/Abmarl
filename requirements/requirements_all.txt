@@ -1,8 +1,9 @@
 matplotlib
-ray[rllib]==2.9.3
+ray[rllib]>=2.55.1
 open-spiel
 torch
 tensorboard
+Pillow
 sphinx
 sphinx-rtd-theme
 flake8

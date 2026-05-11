@@ -10,7 +10,8 @@ def run(sim, trainer):
             Trainer that computes actions using the trained policies.
     """
     # Run the simulation with actions chosen from the trained policies
-    policy_agent_mapping = trainer.config['policy_mapping_fn']
+    from abmarl.external.rllib_compat import get_policy_mapping_fn
+    policy_agent_mapping = get_policy_mapping_fn(trainer)
     for episode in range(5):
         episode_reward = 0
         print('Episode: {}'.format(episode))

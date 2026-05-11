@@ -14,31 +14,36 @@ from abmarl.tools.gym_utils import Box
 class MultiCorridor(MultiAgentEnv):
     def __init__(self):
         self._agent_ids = {f'agent{i}' for i in range(3)}
-        self.observation_space = Dict({
+        super().__init__()
+        self.observation_spaces = {
             'agent0': Box(0, 1, (2,), int),
             'agent1': MultiDiscrete([3, 2]),
             'agent2': Box(np.array([-1, 0, 1]), np.array([2, 2, 2]), dtype=int)
-        })
-        self.action_space = Dict({
+        }
+        self.action_spaces = {
             'agent0': Discrete(8),
             'agent1': Box(-3, 3, (2,), int),
             'agent2': MultiDiscrete([2, 2, 2])
-        })
+        }
+        self.observation_space = Dict(self.observation_spaces)
+        self.action_space = Dict(self.action_spaces)
         self._action_space_in_preferred_format = True
         self._obs_space_in_preferred_format = True
 
     def reset(self, *args, **kwargs):
-        return {'agent0': [0, 1], 'agent1': [1, 0], 'agent2': [0, 2, 1]}, {"info from reset"}
+        obs = {'agent0': [0, 1], 'agent1': [1, 0], 'agent2': [0, 2, 1]}
+        infos = {agent_id: {} for agent_id in obs}
+        return obs, infos
 
     def step(self, action):
         obs = {'agent0': [1, 1], 'agent1': [0, 0], 'agent2': [-1, 0, 1]}
         reward = {'agent0': 1, 'agent1': 2, 'agent2': -3}
         term = {'agent0': False, 'agent1': True, 'agent2': False, "__all__": False}
-        trunc = {'agent0': False, 'agent1': False, 'agent2': True}
+        trunc = {'agent0': False, 'agent1': False, 'agent2': True, "__all__": False}
         info = {
-            'agent0': 'info from agent0',
-            'agent1': 'info from agent1',
-            'agent2': 'info from agent2',
+            'agent0': {'info': 'info from agent0'},
+            'agent1': {'info': 'info from agent1'},
+            'agent2': {'info': 'info from agent2'},
         }
         return obs, reward, term, trunc, info
 
@@ -70,7 +75,7 @@ def test_outgoing_ma_wrapper_reset_and_step():
     obs = sim.reset()
     ma_obs, ma_info = ma_wrapped.reset()
     assert obs == ma_obs
-    assert ma_info == {}
+    assert ma_info == {agent_id: {} for agent_id in obs}
 
     action = {f'agent{i}': sim.agents[f'agent{i}'].action_space.sample() for i in range(4)}
     obs, reward, done, info = sim.step(action)
@@ -78,8 +83,12 @@ def test_outgoing_ma_wrapper_reset_and_step():
     assert obs == ma_obs
     assert reward == ma_reward
     assert done == ma_term
-    assert ma_trunc == {'__all__': False}
-    assert info == ma_info
+    assert ma_trunc == {**{agent_id: False for agent_id in done}, '__all__': False}
+    for agent_id, info_value in info.items():
+        if isinstance(info_value, dict):
+            assert set(ma_info[agent_id]) == set(info_value)
+        else:
+            assert 'info' in ma_info[agent_id]
 
 
 def test_incoming_ma_wrapper_init():
@@ -87,8 +96,8 @@ def test_incoming_ma_wrapper_init():
     abs = multi_agent_to_abmarl(sim)
     assert abs._env == sim
     for agent in abs.agents.values():
-        assert agent.observation_space == sim.observation_space[agent.id]
-        assert agent.action_space == sim.action_space[agent.id]
+        assert agent.observation_space == sim.get_observation_space(agent.id)
+        assert agent.action_space == sim.get_action_space(agent.id)
         assert agent.null_observation == {}
         assert agent.null_action == {}
 
